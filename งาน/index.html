@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบเปิดเพลงตามสายอัตโนมัติ</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- แถบนำทางด้านบน (Navbar) -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="clock-logo" id="analogClock">
+        <div class="hand hour-hand" id="hourHand"></div>
+        <div class="hand min-hand" id="minHand"></div>
+        <div class="center-dot"></div>
+      </div>
+      <span class="brand-title">ระบบเปิดเพลงตามสาย</span>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-btn active" data-page="home">หน้าหลัก</button>
+      <button class="nav-btn" data-page="schedule">ตั้งเวลาเปิด-ปิด</button>
+      <button class="nav-btn" data-page="library">คลังเพลงและเสียง</button>
+      <button class="nav-btn" data-page="info">ข้อมูลทั้งหมด</button>
+      <button class="nav-btn" data-page="login" id="authNavBtn">เข้าสู่ระบบ</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== หน้า 1: หน้าหลัก (Dashboard & Player) ==================== -->
+    <section id="page-home" class="page active">
+      <div class="home-grid">
+        <!-- การ์ดเครื่องเล่นเสียง -->
+        <div class="card player-card">
+          <div class="player-header">
+            <div class="player-icon-box">🎵</div>
+            <div class="player-title-group">
+              <span class="label-gold">NOW SELECTED</span>
+              <h2 id="currentTrackTitle">เพลงชาติไทย (Instrumental & Vocal)</h2>
+            </div>
+            <span class="status-badge" id="playerStatus">หยุดชั่วคราว</span>
+          </div>
+
+          <div class="progress-section">
+            <div class="progress-bar" id="progressBar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="time-row">
+              <span id="currentTimeText">00:00</span>
+              <span id="durationText">01:30</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button class="ctrl-circle" id="prevBtn" title="ก่อนหน้า">⏮</button>
+            <button class="ctrl-circle play-btn" id="playPauseBtn" title="เล่น/หยุด">▶</button>
+            <button class="ctrl-circle" id="stopBtn" title="หยุด">⏹</button>
+            <button class="ctrl-circle" id="nextBtn" title="ถัดไป">⏭</button>
+          </div>
+
+          <div class="volume-row">
+            <span>🔈</span>
+            <input type="range" id="volumeSlider" min="0" max="100" value="75" />
+            <span>🔊</span>
+            <span class="volume-text" id="volumeText">75%</span>
+          </div>
+
+          <div class="action-buttons-row">
+            <button class="btn-action btn-green" id="testBellBtn">
+              🔔 ทดสอบเสียงกริ่งโรงเรียน (Web Audio)
+            </button>
+            <button class="btn-action btn-red" id="emergencyMuteBtn">
+              🎤 ตัดเสียงฉุกเฉิน / พูดผ่านไมค์
+            </button>
+          </div>
+        </div>
+
+        <!-- การ์ดตารางเวลาถัดไป -->
+        <div class="card upcoming-card">
+          <div class="upcoming-header">
+            <h3>📅 ตารางเวลาถัดไป</h3>
+            <button class="link-gold" data-goto="schedule">จัดการทั้งหมด →</button>
+          </div>
+          <div class="upcoming-list" id="upcomingList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 2: ตั้งเวลาเปิด-ปิด ==================== -->
+    <section id="page-schedule" class="page">
+      <div class="card">
+        <h3 class="section-title"><span class="gold-text">⊕</span> เพิ่มรายการตั้งเวลาใหม่</h3>
+        <form id="scheduleForm" class="schedule-form">
+          <div class="form-group">
+            <label>เวลา (ชั่วโมง:นาที)</label>
+            <input type="time" id="schedTime" required />
+          </div>
+          <div class="form-group flex-2">
+            <label>ชื่อกิจกรรม / รายการ</label>
+            <input type="text" id="schedTitle" placeholder="เช่น เพลงเคารพธงชาติ, กริ่งเปลี่ยนคาบ" required />
+          </div>
+          <div class="form-group">
+            <label>ประเภทเสียง</label>
+            <select id="schedType">
+              <option value="เพลงตามสาย">เพลงตามสาย</option>
+              <option value="เสียงกริ่ง">เสียงกริ่ง</option>
+              <option value="เสียงประกาศ">เสียงประกาศ</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-gold">💾 บันทึกเวลา</button>
+        </form>
+      </div>
+
+      <div class="card mt-20">
+        <div class="table-header-row">
+          <h3>ตารางเวลาที่ตั้งไว้ทั้งหมด</h3>
+          <span class="muted-text">บันทึกลงใน localStorage อัตโนมัติ</span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>เวลา</th>
+                <th>ชื่อรายการ</th>
+                <th>ประเภท</th>
+                <th>สถานะใช้งาน</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 3: คลังเพลงและเสียง ==================== -->
+    <section id="page-library" class="page">
+      <div class="card">
+        <div class="library-header">
+          <div>
+            <h2>คลังเพลงและเสียงประกาศ</h2>
+            <p class="muted-text">คลิกเพื่อฟังตัวอย่างเสียงสังเคราะห์หรือเปิดเล่นผ่านแดชบอร์ดทันที</p>
+          </div>
+          <label class="btn-gold upload-btn">
+            ☁ อัปโหลดไฟล์เสียง (.mp3 / .wav)
+            <input type="file" id="audioUpload" accept=".mp3,.wav,audio/*" hidden />
+          </label>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 4: ข้อมูลทั้งหมด ==================== -->
+    <section id="page-info" class="page">
+      <div class="info-top-grid">
+        <div class="card">
+          <h3 class="gold-text">ℹ ภาพรวมโครงงาน</h3>
+          <p class="mt-10"><strong>ชื่อโครงงาน:</strong> ระบบเปิดเพลงตามสายอัตโนมัติผ่านเว็บแอปพลิเคชัน (Automated PA & School Bell System)</p>
+          <p class="mt-10"><strong>วัตถุประสงค์:</strong> พัฒนาระบบควบคุมเสียงตามสายและกริ่งโรงเรียนอัตโนมัติที่สามารถตั้งเวลาและสั่งงานผ่านเว็บเบราว์เซอร์บนเครือข่าย LAN ได้อย่างสะดวก แม่นยำ และปลอดภัย</p>
+          <div class="sub-box mt-15">
+            <strong class="gold-text">เป้าหมายเชิงปริมาณ:</strong>
+            <ul class="mt-10">
+              <li>ควบคุมระบบเสียงผ่านเครือข่าย LAN ได้สมบูรณ์ <strong>100%</strong></li>
+              <li>ความคลาดเคลื่อนของกริ่งอัตโนมัติ <strong>ไม่เกิน 1 วินาที</strong></li>
+              <li>ตัดเสียงเพลงภายใน <strong>0.5 วินาที</strong> เมื่อพูดผ่านไมโครโฟน</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="gold-text">⚙ สเปกฮาร์ดแวร์หลัก</h3>
+          <div class="spec-grid mt-15">
+            <div class="sub-box">
+              <span class="muted-text">หน่วยประมวลผลหลัก</span>
+              <h4>Raspberry Pi 4 Model B</h4>
+              <small class="muted-text">RAM 4GB / Raspberry Pi OS</small>
+            </div>
+            <div class="sub-box">
+              <span class="muted-text">ระบบขยายเสียง</span>
+              <h4>PA Amplifier 240W</h4>
+              <small class="muted-text">Line Output 70V/100V</small>
+            </div>
+            <div class="sub-box">
+              <span class="muted-text">วงจรตัดเสียงไมค์</span>
+              <h4>Dynamic Mic + VOX</h4>
+              <small class="muted-text">Ducking ≤ 0.5 วินาที</small>
+            </div>
+            <div class="sub-box">
+              <span class="muted-text">การเชื่อมต่อเครือข่าย</span>
+              <h4>Ethernet LAN / Wi-Fi</h4>
+              <small class="muted-text">Static IP + NTP Sync</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="table-header-row">
+          <h3>🕘 บันทึกประวัติการทำงานทั้งหมด (System Logs)</h3>
+          <div class="log-filters">
+            <input type="text" id="logSearch" placeholder="🔍 ค้นหาประวัติ..." />
+            <select id="logLevelFilter">
+              <option value="ALL">ทุกประเภท</option>
+              <option value="INFO">INFO</option>
+              <option value="BELL">BELL</option>
+              <option value="ALERT">ALERT</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>วัน-เวลา</th>
+                <th>ระดับ</th>
+                <th>รายละเอียดเหตุการณ์</th>
+                <th>แหล่งที่มา</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 5: เข้าสู่ระบบ (Login) ==================== -->
+    <section id="page-login" class="page">
+      <div class="login-wrapper">
+        <p class="login-edition">ระบบเปิดเพลงตามสายอัตโนมัติ (Desktop Edition)</p>
+        <div class="card login-card">
+          <h2>เข้าสู่ระบบควบคุม</h2>
+          <p class="muted-text">กรุณายืนยันตัวตนเพื่อเข้าถึงแดชบอร์ดและตารางเวลากริ่ง</p>
+
+          <form id="loginForm" class="mt-20">
+            <div class="form-group">
+              <label class="gold-text">ชื่อผู้ใช้งาน (Username)</label>
+              <input type="text" id="loginUser" placeholder="กรอกชื่อผู้ใช้งาน" required />
+            </div>
+            <div class="form-group mt-15">
+              <label class="gold-text">รหัสผ่าน (Password)</label>
+              <div class="password-box">
+                <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน" required />
+                <button type="button" id="togglePassBtn">👁</button>
+              </div>
+            </div>
+            <div class="login-options mt-15">
+              <label class="checkbox-label">
+                <input type="checkbox" id="rememberMe" checked />
+                จดจำการเข้าสู่ระบบไว้ในเครื่องนี้
+              </label>
+              <span class="gold-text">🛡 LAN Auth</span>
+            </div>
+            <button type="submit" class="btn-gold full-width mt-20">↪ เข้าสู่ระบบ</button>
+          </form>
+
+          <div class="demo-accounts mt-20">
+            <p class="gold-text">🔑 บัญชีตัวอย่างสำหรับทดสอบ (คลิกเพื่อกรอกอัตโนมัติ)</p>
+            <div class="demo-grid mt-10">
+              <div class="demo-card" data-user="admin" data-pass="1234">
+                <div class="demo-top">
+                  <strong>admin</strong>
+                  <span class="badge-gold">ผู้ดูแลระบบ</span>
+                </div>
+                <small class="muted-text">Pass: 1234</small>
+              </div>
+              <div class="demo-card" data-user="staff" data-pass="pa2026">
+                <div class="demo-top">
+                  <strong>staff</strong>
+                  <span class="badge-gray">เจ้าหน้าที่</span>
+                </div>
+                <small class="muted-text">Pass: pa2026</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
