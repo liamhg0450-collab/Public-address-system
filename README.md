@@ -1,2 +1,0 @@
-# Public-address-system
-luk
